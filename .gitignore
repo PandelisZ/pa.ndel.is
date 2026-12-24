@@ -7,3 +7,6 @@ dist
 # Local browser verification artifacts
 output/
 .playwright-cli/
+
+# cf build output
+.cloudflare
