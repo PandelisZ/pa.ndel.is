@@ -273,8 +273,9 @@ sorted.forEach(article => write(`article/${article.slug}/index.md`, markdown(art
 
 const entry = article => `- [${article.title}](${articleUrl(article)}index.md): ${article.software ? article.software.summary : clip(article.excerpt)}`;
 const projects = sorted.filter(article => article.software);
-// This post doesn't match its repository, so don't point AI tools at it until it's rewritten.
-const essays = sorted.filter(article => !article.software && !article.sourceLink && article.slug !== 'jalla-universal-llm-middleware');
+// Nothing public backs these two up yet, so don't point AI tools at them.
+const UNCONFIRMED = ['docker-to-podman-migration', 'building-genie'];
+const essays = sorted.filter(article => !article.software && !article.sourceLink && !UNCONFIRMED.includes(article.slug));
 const archive = sorted.filter(article => article.sourceLink);
 const intro = `# ${SITE}\n\n> ${SITE} is a software engineer in London, the founder of Composal (https://composal.com), and the author of open source tools for coding agents.\n`;
 

@@ -210,19 +210,20 @@
     },
     {
       "slug": "jalla-universal-llm-middleware",
-      "title": "jalla: Universal LLM Middleware in Go",
-      "excerpt": "Switching between OpenAI, Anthropic, and Gemini shouldn't require rewriting your codebase. jalla is a single binary that provides an OpenAI-compatible API for every major LLM provider.",
-      "date": "2024-08-22",
-      "category": "Go",
+      "title": "jalla: one Responses API in front of three providers",
+      "excerpt": "A Go server that speaks OpenAI's Responses API and translates it for Anthropic and Gemini. What works, and the parts that are written but not plugged in.",
+      "date": "2026-03-09",
+      "category": "Open source",
       "tags": [
         "Go",
-        "AI",
-        "API",
-        "LLM"
+        "LLM",
+        "Open source"
       ],
-      "readTime": "8 min",
-      "featured": true,
-      "content": "<article class=\"article-content\">\n<h2>The Provider Fragmentation Problem</h2>\n<p>You start with OpenAI. GPT-4 works great. Then Claude drops and suddenly it's better at reasoning. Then Gemini 1.5 Pro arrives with a 2M token context window. Your code is now a mess of different client libraries, different request formats, different response shapes.</p>\n<blockquote>\n<p>Every provider implements their own API. They're all roughly the same, but different enough to break your code.</p>\n</blockquote>\n<p>We needed a universal adapter. One endpoint. One request format. Switch providers by changing a config flag.</p>\n\n<h2>Architecture: The Adapter Pattern at Scale</h2>\n<p>jalla is built around a simple interface:</p>\n<pre><code class=\"language-go\">type Provider interface {\n    Complete(ctx context.Context, req CompletionRequest) (*CompletionResponse, error)\n    StreamComplete(ctx context.Context, req CompletionRequest) (chan StreamChunk, error)\n    Embed(ctx context.Context, req EmbeddingRequest) (*EmbeddingResponse, error)\n}</code></pre>\n<p>Each provider implements this interface, translating between OpenAI's request/response format and their native APIs. The HTTP layer never knows which provider it's talking to.</p>\n\n<h2>Go Implementation</h2>\n<p>The core translation layer for Anthropic looks like this:</p>\n<pre><code class=\"language-go\">func (a *AnthropicAdapter) Complete(ctx context.Context, req CompletionRequest) (*CompletionResponse, error) {\n    // Convert OpenAI messages to Anthropic format\n    anthropicReq := anthropic.MessagesRequest{\n        Model:     mapModel(req.Model),\n        MaxTokens: req.MaxTokens,\n        Messages:  convertMessages(req.Messages),\n        System:    extractSystem(req.Messages),\n    }\n    \n    resp, err := a.client.CreateMessages(ctx, anthropicReq)\n    if err != nil {\n        return nil, fmt.Errorf(\"anthropic api error: %w\", err)\n    }\n    \n    // Convert back to OpenAI format\n    return &amp;CompletionResponse{\n        ID:      resp.ID,\n        Object:  \"chat.completion\",\n        Created: time.Now().Unix(),\n        Model:   req.Model,\n        Choices: []Choice{{\n            Index: 0,\n            Message: Message{\n                Role:    \"assistant\",\n                Content: resp.Content[0].Text,\n            },\n            FinishReason: string(resp.StopReason),\n        }},\n    }, nil\n}</code></pre>\n\n<h2>Why Go?</h2>\n<p>Go's concurrency model is perfect for this. Thousands of concurrent streams, each handled by a lightweight goroutine. No callback hell. No event loops. Just clean, blocking code that the runtime schedules efficiently.</p>\n<p>The binary is a single static executable. No runtime dependencies. No Python environment hell. Deploy it anywhere.</p>\n\n<h2>Usage</h2>\n<pre><code class=\"language-bash\"># Point at jalla instead of OpenAI\nexport OPENAI_BASE_URL=http://localhost:8080/v1\nexport OPENAI_API_KEY=jalla-api-key\n\n# Use any OpenAI-compatible client\ncurl http://localhost:8080/v1/chat/completions \\\n  -H \"Authorization: Bearer $OPENAI_API_KEY\" \\\n  -d '{\n    \"model\": \"claude-3-5-sonnet\",\n    \"messages\": [{\"role\": \"user\", \"content\": \"Hello\"}]\n  }'</code></pre>\n\n<h2>Production Hardening</h2>\n<p>Real deployments need more than just translation:</p>\n<ul>\n<li><strong>Rate Limiting:</strong> Token bucket per API key, per model, per IP</li>\n<li><strong>Retry Logic:</strong> Exponential backoff with jitter for provider failures</li>\n<li><strong>Circuit Breakers:</strong> Fail fast when a provider is down</li>\n<li><strong>Streaming:</strong> SSE streams that multiplex multiple provider connections</li>\n</ul>\n<p>jalla handles all of this transparently. Your application code stays clean.</p>\n\n<h2>The Result</h2>\n<p>Switching from GPT-4 to Claude to Gemini is now a configuration change. A/B test models in production. Route high-context tasks to Gemini, reasoning tasks to Claude, cost-sensitive tasks to local models. One codebase, infinite flexibility.</p>\n<p>Sometimes the most valuable code is the code that disappears.</p>\n</article>"
+      "readTime": "2 min",
+      "featured": false,
+      "content": "<article class=\"article-content\">\n<p>jalla stands for Just Another Large Language Aggregator. It's a server that accepts OpenAI's Responses API and passes the request on to OpenAI, Anthropic or Gemini, translating both ways.</p>\n\n<p>It began in Rust, and this version is a rewrite in Go. It builds on the official Go SDKs, so the provider code is mostly translation.</p>\n\n<h2>The interface</h2>\n\n<p>Every provider has to do four things:</p>\n\n<pre><code>type Provider interface {\n    Name() string\n    Supports(model string) bool\n    CreateResponse(ctx context.Context, req *types.CreateResponseRequest) (*types.Response, error)\n    CreateResponseStream(ctx context.Context, req *types.CreateResponseRequest) (ResponseStream, error)\n}</code></pre>\n\n<p>There are four of them: OpenAI, Anthropic, Gemini, and one for older models that only speak chat completions.</p>\n\n<h2>Names you control</h2>\n\n<p>Clients ask for an alias, and the config file decides what it means:</p>\n\n<pre><code>[[model]]\nname = \"claude-sonnet-4-6\"\nalias = \"reasoning\"\nprovider = \"anthropic\"</code></pre>\n\n<p>To move everything using <code>reasoning</code> to another model, you change that block and restart. The clients don't change.</p>\n\n<h2>Remembering the conversation</h2>\n\n<p>The Responses API lets a client send <code>previous_response_id</code> in place of the whole history. To offer that in front of providers that don't share it, jalla has to keep the history itself. It stores the conversation in memory or in Valkey, and rebuilds the full input before calling the provider.</p>\n\n<h2>What isn't finished</h2>\n\n<ul>\n<li><strong>Failover isn't connected.</strong> The code is there and has tests. It retries on rate limits and server errors, and gives up on a stream that hasn't started within 60 seconds. The server never calls it, so failover rules in the config do nothing yet.</li>\n<li><strong>The WebSocket endpoint is an echo.</strong> It accepts a connection and sends your message back. Streaming over server-sent events is the one to use.</li>\n<li><strong>Metrics are a placeholder.</strong></li>\n</ul>\n\n<p>The main README also still describes the Rust version. <a href=\"https://github.com/PandelisZ/jalla/blob/master/README_GO.md\" target=\"_blank\" rel=\"noopener\">README_GO.md</a> is closer, though it lists failover as done.</p>\n\n<p>Treat it as a readable example of translating between the three APIs, not something to put in front of production traffic.</p>\n</article>",
+      "repo": "https://github.com/PandelisZ/jalla",
+      "updated": "2026-12-24"
     },
     {
       "slug": "beamline-event-streaming",
@@ -243,98 +244,105 @@
     },
     {
       "slug": "gut-gomputer-use",
-      "title": "gut: Building Gomputer Use Tooling",
-      "excerpt": "Computer use for AI agents is the new frontier. gut is a Go-based framework for building AI agents that can see screens, click buttons, and type like humans.",
-      "date": "2025-01-20",
-      "category": "AI Infrastructure",
+      "title": "gut: desktop control for agents, in Go",
+      "excerpt": "A Go library and MCP server that lets an agent see and use desktop apps, including clicking a button without moving your mouse.",
+      "date": "2026-04-19",
+      "category": "Open source",
       "tags": [
         "Go",
-        "AI",
         "Agents",
-        "Automation"
+        "MCP"
       ],
-      "readTime": "9 min",
-      "featured": true,
-      "content": "<article class=\"article-content\">\n<h2>The Computer Use Revolution</h2>\n<p>LLMs can write code, but can they <em>use</em> software? The computer use paradigm—giving AI agents the ability to see screens and interact with UIs—opens entirely new capabilities. Customer support that actually clicks through your app. Automated testing that navigates like a real user. Data entry bots that work with legacy systems.</p>\n<blockquote>\n<p>Computer use isn't about replacing human judgment. It's about extending AI from the text domain into the visual, interactive world.</p>\n</blockquote>\n<p>Most computer use implementations are Python-based, resource-heavy, and hard to deploy. We built <code>gut</code> in Go for production environments.</p>\n\n<h2>Core Abstractions</h2>\n<p>gut provides three primitives:</p>\n<pre><code class=\"language-go\">// Computer represents a virtual desktop\ntype Computer interface {\n    Screenshot(ctx context.Context) (*Screenshot, error)\n    Click(x, y int) error\n    Type(text string) error\n    Key(key string) error\n    Scroll(direction Direction, amount int) error\n}\n\n// Agent reasons about actions\ntype Agent interface {\n    Observe(ctx context.Context, screenshot *Screenshot) (*Action, error)\n    Learn(experience Experience) error\n}\n\n// Task is a high-level goal\ntype Task interface {\n    Done(screenshot *Screenshot) (bool, error)\n    Reward() float64\n}</code></pre>\n\n<h2>Vision: Beyond OCR</h2>\n<p>Early computer use systems relied on OCR—extracting text from screenshots and reasoning about positions. This fails with icons, diagrams, and modern web apps where text is often SVG.</p>\n<p>gut uses a vision-language model (VLM) that processes screenshots directly. The model outputs structured JSON describing UI elements and their locations:</p>\n<pre><code class=\"language-json\">{\n  \"elements\": [\n    {\n      \"type\": \"button\",\n      \"text\": \"Submit\",\n      \"bbox\": [120, 340, 200, 380],\n      \"confidence\": 0.97\n    },\n    {\n      \"type\": \"input\",\n      \"placeholder\": \"Email address\",\n      \"bbox\": [120, 280, 400, 320],\n      \"confidence\": 0.94\n    }\n  ]\n}</code></pre>\n\n<h2>Execution Loop</h2>\n<p>The agent runs a simple loop:</p>\n<ol>\n<li>Capture screenshot</li>\n<li>VLM processes image → UI elements</li>\n<li>LLM reasons about goal → action</li>\n<li>Execute action on computer</li>\n<li>Check if task is complete</li>\n<li>Repeat</li>\n</ol>\n<pre><code class=\"language-go\">func (a *Agent) Run(ctx context.Context, task Task) error {\n    for {\n        screenshot, _ := a.computer.Screenshot(ctx)\n        \n        if done, _ := task.Done(screenshot); done {\n            return nil\n        }\n        \n        action, _ := a.Observe(ctx, screenshot)\n        if err := action.Execute(a.computer); err != nil {\n            a.Learn(Experience{Action: action, Error: err})\n        }\n        \n        time.Sleep(a.pollInterval)\n    }\n}</code></pre>\n\n<h2>Resilience Strategies</h2>\n<p>Computer use is brittle. A button moves by 5 pixels and your script breaks. gut implements several resilience patterns:</p>\n<ul>\n<li><strong>Visual anchors:</strong> Find reference points that rarely change</li>\n<li><strong>Retry with backoff:</strong> Elements might not be ready immediately</li>\n<li><strong>Action verification:</strong> Screenshot after action to confirm effect</li>\n<li><strong>Failure recovery:</strong> If stuck, try alternative approaches</li>\n</ul>\n\n<h2>Deployment Models</h2>\n<p>gut supports multiple deployment targets:</p>\n<ul>\n<li><strong>Docker:</strong> Headless Chromium in container</li>\n<li><strong>VM:</strong> Full desktop environment</li>\n<li><strong>Browser Extension:</strong> Agent runs in user's actual browser</li>\n<li><strong>SaaS:</strong> Managed browser farms</li>\n</ul>\n\n<h2>Security Considerations</h2>\n<p>Running AI agents that can click and type is a security nightmare. gut implements strict sandboxing:</p>\n<ul>\n<li>Network isolation (no external calls)</li>\n<li>Filesystem restrictions (read-only or tmpfs)</li>\n<li>Rate limiting on sensitive operations</li>\n<li>Audit logging of all actions</li>\n</ul>\n\n<h2>The Future</h2>\n<p>Computer use is in its infancy. Today's agents can navigate simple UIs. Tomorrow they'll handle complex multi-step workflows, adapt to layout changes, and collaborate with human operators. gut is our bet on that future—fast, reliable, and deployable at scale.</p>\n</article>"
+      "readTime": "2 min",
+      "featured": false,
+      "content": "<article class=\"article-content\">\n<p>gut is a Go library for controlling a desktop: mouse, keyboard, windows, screen, clipboard and accessibility. It also ships as an MCP server, so a coding agent can use it directly. The repo describes it as \"Gomputer use tooling\".</p>\n\n<h2>Ask the app, not the pixels</h2>\n\n<p>You can control a computer by taking a screenshot and guessing where to click. gut can take the screenshot, but on a Mac there's usually something better. Apps describe their own interface through the accessibility system: this is a button, this is its title, this is what it can do.</p>\n\n<p>So an agent can search for an element by role or title and get back a reference to it. It acts on that reference, and there are no coordinates to get wrong.</p>\n\n<h2>Clicking without the mouse</h2>\n\n<p>The newest part is a background mouse. If an agent moves the real pointer, you can't use your computer while it works. The <code>backgroundmouse</code> package takes a point in a window, finds the element there, and asks it to perform its own press action. Your pointer stays where it is.</p>\n\n<p>If the point misses, it snaps to a suitable element within 32 pixels. It only works on macOS, and only for elements that offer an action.</p>\n\n<h2>Read-only until you say so</h2>\n\n<p>The MCP server starts with tools that look but don't touch: listing windows, searching elements, capturing the screen, reading the clipboard. Clicking and typing are blocked until you turn them on:</p>\n\n<pre><code>go run ./cmd/gutmcp --allow-mutation</code></pre>\n\n<p>One exception to know about: the bundled Codex plugin turns them on by default.</p>\n\n<h2>Know what you can do first</h2>\n\n<p>What works depends on the system, the display and the permissions you've granted. gut reports each ability separately, so an agent can check before it tries:</p>\n\n<pre><code>go run ./cmd/gutenv -format text</code></pre>\n\n<p>It's built mainly for macOS. Linux depends on your display session. Finding text or images in a screenshot isn't supported.</p>\n\n<p>There's a companion app, <a href=\"https://github.com/PandelisZ/gutgd\" target=\"_blank\" rel=\"noopener\">gutgd</a>, for trying every feature by hand from one window. It also has an agent mode with a strict setting that removes the real mouse from the agent's tools altogether.</p>\n</article>",
+      "repo": "https://github.com/PandelisZ/gut",
+      "updated": "2026-12-24"
     },
     {
       "slug": "syncvid-twilio-webrtc",
-      "title": "Stream YouTube Videos Synchronously Remotely",
-      "excerpt": "Using Twilio Sync and WebRTC to build syncvid.io: a Chrome extension that lets friends watch YouTube together, perfectly in sync, from anywhere in the world.",
+      "title": "syncvid.io: watching YouTube together, from anywhere",
+      "excerpt": "Five of us built a Chrome extension that keeps YouTube in sync between friends, at a hackathon where the WiFi went down for 12 hours.",
       "date": "2016-10-12",
-      "category": "Twilio",
+      "category": "Hackathon",
       "tags": [
-        "Twilio",
-        "WebRTC",
-        "JavaScript",
-        "Chrome Extension"
+        "Twilio Sync",
+        "Chrome extension",
+        "Hackathon"
       ],
-      "readTime": "7 min",
+      "readTime": "2 min",
       "featured": false,
-      "content": "<article class=\"article-content\">\n<h2>The Problem: Long Distance Movie Nights</h2>\n<p>My partner and I were in a long-distance relationship. We'd try to watch movies \"together\"—pressing play at the same time over a phone call. It never worked. One person would laugh at a joke 3 seconds before the other. The experience was broken.</p>\n<blockquote>\n<p>There had to be a better way than \"3... 2... 1... play!\"</p>\n</blockquote>\n\n<h2>The Solution: Twilio Sync</h2>\n<p>Twilio had just launched Sync—a real-time state synchronization service. Instead of building WebSocket infrastructure, I could use Sync to keep video state in perfect alignment across browsers.</p>\n<p>The architecture was elegant:</p>\n<ol>\n<li>Each user installs a Chrome extension on YouTube</li>\n<li>Extension joins a Sync document (essentially a shared JSON object)</li>\n<li>When User A pauses, the pause event is written to Sync</li>\n<li>Sync broadcasts to all connected clients</li>\n<li>User B's video pauses at the exact same timestamp</li>\n</ol>\n\n<h2>Chrome Extension Architecture</h2>\n<p>The extension uses content scripts to inject into YouTube pages:</p>\n<pre><code class=\"language-javascript\">// content.js - injected into YouTube pages\nconst video = document.querySelector('video');\n\n// Listen for local video events\nvideo.addEventListener('play', () =&gt; {\n  syncDocument.update({\n    action: 'play',\n    timestamp: video.currentTime,\n    time: Date.now()\n  });\n});\n\nvideo.addEventListener('pause', () =&gt; {\n  syncDocument.update({\n    action: 'pause',\n    timestamp: video.currentTime\n  });\n});\n\n// Listen for remote events\nsyncDocument.on('updated', (data) =&gt; {\n  if (data.action === 'play') {\n    const latency = Date.now() - data.time;\n    video.currentTime = data.timestamp + (latency / 1000);\n    video.play();\n  } else if (data.action === 'pause') {\n    video.pause();\n    video.currentTime = data.timestamp;\n  }\n});</code></pre>\n\n<h2>Handling Latency</h2>\n<p>The tricky part: network latency. When User A presses play, it takes time for that message to reach User B. By the time User B receives it, User A's video has advanced.</p>\n<p>The solution: timestamp every action and adjust on receipt. If User A sends a play at T=0 with timestamp 30.5s, and User B receives it 100ms later, User B jumps to 30.6s before playing.</p>\n\n<h2>The Result</h2>\n<p>syncvid.io was born. Friends could create rooms, share links, and watch together. The sync was tight—usually within 50ms. Good enough that you could laugh at jokes simultaneously.</p>\n</article>"
+      "content": "<article class=\"article-content\">\n<p>syncvid.io was a Chrome extension that let you watch YouTube with friends who were somewhere else. You made a room, invited people, and everyone's video stayed at the same point.</p>\n\n<p>Five of us built it at the MLH Prime hackathon in 2016: Matt, Scott, Heather, Karisa and me. Twilio <a href=\"https://web.archive.org/web/20161125143702/https://www.twilio.com/blog/2016/10/stream-youtube-videos-synchronously-remotely-with-twilio-sync.html\" target=\"_blank\" rel=\"noopener\">wrote about it</a> at the time, and that's where the details here come from. Their page has since gone, so the link is to an archived copy.</p>\n\n<h2>From Periscope to a watch party</h2>\n\n<p>The idea started as \"Periscope for YouTube\" and changed in the lunch queue. We'd just seen a demo of Twilio Sync, which keeps a piece of shared state the same on every device. A video that several people are watching is a small piece of shared state: what's playing, where it's up to, and whether it's paused.</p>\n\n<h2>Twelve hours without WiFi</h2>\n\n<p>Then the WiFi went down for 12 hours, which is awkward when you're building something that streams in real time. We spent the time on the design instead. Karisa said afterwards that we'd normally have gone straight to code, and that this made us think about the person using it.</p>\n\n<p>The connection came back around midnight. Scott woke up from a nap and started on the Sync integration while the rest of us were fading, and people took turns through the night. It worked by 8am.</p>\n\n<h2>Nobody owns the remote</h2>\n\n<p>The obvious design has one host in control. We let anyone in the room pause, skip or rewind. That means two people can press something at the same moment, and Sync's mutate function was built for that: it applies a change to the latest state instead of overwriting it. Scott called it \"the one thing that made it work\".</p>\n\n<p>We kept going for a while after the hackathon, tidying up the site and making invites easier. Netflix and Hulu were on the list.</p>\n</article>",
+      "updated": "2026-12-24"
     },
     {
       "slug": "teaching-git-500-students",
-      "title": "Teaching Git to 500 Students: Lessons from GitHub Campus Expert",
-      "excerpt": "As a GitHub Campus Expert, I taught version control to hundreds of students. Here's what I learned about pedagogy, workshop design, and why git-intro-slides and workshop-guestbook were essential tools.",
-      "date": "2017-11-05",
+      "title": "Teaching Git to 500 students",
+      "excerpt": "The slides and the practice repo I used to teach Git as a GitHub Campus Expert, and why the first commit should be a real pull request.",
+      "date": "2018-04-11",
       "category": "Teaching",
       "tags": [
-        "Teaching",
-        "Workshop",
         "Git",
-        "GitHub"
+        "GitHub",
+        "Teaching"
       ],
-      "readTime": "6 min",
+      "readTime": "2 min",
       "featured": false,
-      "content": "<article class=\"article-content\">\n<h2>The Git Learning Curve</h2>\n<p>Git is simple until it's not. Students grasp <code>add</code>, <code>commit</code>, <code>push</code> quickly. Then they hit their first merge conflict and the illusion shatters. The DAG model, remote tracking branches, rebasing—these concepts don't fit in a 2-hour workshop.</p>\n<blockquote>\n<p>You can't teach Git in an afternoon. You can teach enough Git to be dangerous.</p>\n</blockquote>\n\n<h2>The Workshop Format</h2>\n<p>I developed a specific rhythm for Git workshops:</p>\n<ol>\n<li><strong>Concept (5 min):</strong> Why version control matters</li>\n<li><strong>Demo (10 min):</strong> Instructor live-codes the basics</li>\n<li><strong>Exercise (20 min):</strong> Students work in pairs</li>\n<li><strong>Share (10 min):</strong> Groups present solutions</li>\n<li><strong>Repeat:</strong> Next concept</li>\n</ol>\n<p>The key: never more than 15 minutes of talking. Students learn Git by doing Git.</p>\n\n<h2>git-intro-slides</h2>\n<p>I built <code>git-intro-slides</code>—a reveal.js presentation with embedded terminal recordings. Students could follow along at their own pace, rewind the demos, and focus on concepts instead of typing speed.</p>\n\n<h2>workshop-guestbook</h2>\n<p>The biggest challenge: students need a safe repository to break. I created <code>workshop-guestbook</code>—a repo where every student adds their name via pull request. It teaches:</p>\n<ul>\n<li>Forking</li>\n<li>Branching</li>\n<li>Pull requests</li>\n<li>Merge conflicts (inevitable and educational)</li>\n</ul>\n<p>By the end, students have made a real contribution to a real project. The dopamine hit of seeing \"Merged\" on their PR is worth more than any slide.</p>\n\n<h2>Lessons Learned</h2>\n<p>After 500+ students across a dozen workshops:</p>\n<ul>\n<li><strong>Start with GUI:</strong> GitKraken or GitHub Desktop reduces initial friction</li>\n<li><strong>Embrace failure:</strong> Conflicts are teaching moments, not emergencies</li>\n<li><strong>Context matters:</strong> CS students want theory; bootcamp students want jobs</li>\n<li><strong>Follow-up:</strong> One workshop isn't enough; create a community for continued learning</li>\n</ul>\n</article>"
+      "content": "<article class=\"article-content\">\n<p>Between 2017 and 2019 I ran Git and GitHub workshops for more than 500 students, as a GitHub Campus Expert in Birmingham. Two things came out of it that you can still use: a set of slides and a repository made for beginners to change.</p>\n\n<h2>Start with the problem</h2>\n\n<p><a href=\"https://pandelisz.github.io/git-intro-slides/\" target=\"_blank\" rel=\"noopener\">The slides</a> don't open with Git. They open with sharing: how do you work on something with other people? The list of answers includes email, WhatsApp, USB sticks, paper and \"serial brain interface???\".</p>\n\n<p>From there you can work out what you'd want instead. One place that counts as the truth, a history of changes, and a way to accept or reject them. Git makes more sense once you've asked for it.</p>\n\n<h2>Then show the theory</h2>\n\n<p>I wrote the slides the way I'd have wanted to be taught, so there's more theory than usual. The best part is interactive: you type Git commands and watch the commit graph change, using <a href=\"https://github.com/onlywei/explain-git-with-d3\" target=\"_blank\" rel=\"noopener\">explain-git-with-d3</a>. Branches are hard to explain in words and quite obvious in a picture.</p>\n\n<h2>Sign the guestbook</h2>\n\n<p><a href=\"https://github.com/PandelisZ/workshop-guestbook\" target=\"_blank\" rel=\"noopener\">workshop-guestbook</a> is a website where you add your own name. To do that you fork the repo, add a small file with your name and an emoji, commit it and open a pull request. By the end you've used the whole GitHub workflow and there's a page with you on it.</p>\n\n<p>You can do all of it in the browser, so nobody spends the workshop installing things. A bot checks each pull request for the two easiest mistakes, the wrong folder and the wrong file extension, and links to the instructions that fix it.</p>\n\n<p>Around 60 people have opened a pull request on it.</p>\n\n<h2>Use them</h2>\n\n<p>Both are free to adapt for your own workshop. The slides are MIT licensed, and a mention would be nice.</p>\n</article>",
+      "repo": "https://github.com/PandelisZ/git-intro-slides",
+      "site": "https://pandelisz.github.io/git-intro-slides/",
+      "updated": "2026-12-24"
     },
     {
       "slug": "slacker-slack-cms",
-      "title": "slacker: A CMS Inside Slack",
-      "excerpt": "Hackathon project: why build a CMS in Slack? Because that's where teams already communicate. slacker turned Slack channels into a fully functional content management system.",
-      "date": "2016-03-20",
+      "title": "slackful: a CMS and IDE inside Slack",
+      "excerpt": "A weekend project that publishes a website from the files in a Slack channel. Type a command and the channel goes live.",
+      "date": "2018-10-14",
       "category": "Hackathon",
       "tags": [
-        "Hackathon",
-        "Slack API",
-        "CMS"
+        "JavaScript",
+        "Slack",
+        "Hackathon"
       ],
-      "readTime": "5 min",
+      "readTime": "1 min",
       "featured": false,
-      "content": "<article class=\"article-content\">\n<h2>The Insight</h2>\n<p>Content management systems are lonely places. You write in the CMS, then copy-paste to Slack to discuss. Or worse: discuss in Slack, then someone has to document decisions in the CMS.</p>\n<blockquote>\n<p>What if the CMS <em>was</em> Slack?</p>\n</blockquote>\n\n<h2>The Build</h2>\n<p>In 24 hours, we built slacker:</p>\n<ul>\n<li>Slack slash commands for CRUD operations</li>\n<li>Message threads as content versions</li>\n<li>Reactions as approval workflows</li>\n<li>Bot DMs for structured content entry</li>\n</ul>\n\n<h2>How It Worked</h2>\n<pre><code>/slacker create post \"Q1 Update\"\n&gt; Bot opens DM with content form\n&gt; You fill fields\n&gt; Bot posts to #content channel\n&gt; Team reacts with :white_check_mark: or :x:&gt; Approved content auto-publishes to site</code></pre>\n\n<h2>Why It Actually Made Sense</h2>\n<p>Traditional CMSs optimize for content creators. slacker optimized for teams. The context—discussions, decisions, approvals—lived alongside the content. No context switching. No lost threads.</p>\n<p>We didn't win the hackathon, but the idea stuck. Today, tools like Notion and Coda blur the line between communication and content. We were just early.</p>\n</article>"
+      "content": "<article class=\"article-content\">\n<p>slackful turns a Slack channel into a website. You post files in the channel, type a slash command, and it publishes them. It was built over a weekend in October 2018, and I described it at the time as \"a slack IDE and CMS 😂\".</p>\n\n<h2>How it works</h2>\n\n<p>Slack already has a text editor in it: snippets, with titles and syntax highlighting. If you call a snippet <code>index.html</code>, you've more or less got a file.</p>\n\n<p>So the server does very little. When the command arrives, it:</p>\n\n<ol>\n<li>asks Slack for every file in that channel</li>\n<li>empties the site's public folder</li>\n<li>downloads each file and saves it under its title</li>\n<li>replies with \"Deployed to\" and the address</li>\n</ol>\n\n<p>Express serves the folder. The channel is the project, and editing the site means editing a snippet and running the command again.</p>\n\n<h2>The commit log</h2>\n\n<p>The first day went \"Starting the project\", \"Slack stuff\", \"Nothing works\", \"Just make it really dumb\", \"WORKING\". The fourth one is why there was a fifth.</p>\n\n<p>The next day a teammate made it more reliable by waiting for files to be written and clearing out old ones first. There's still a note in the code to check that a file's name has an extension, and nothing checks it.</p>\n\n<p>It has no drafts, no approvals and no way back to an earlier version. You wouldn't run a real site on it, but the edit and publish loop is very short.</p>\n</article>",
+      "repo": "https://github.com/PandelisZ/slackful",
+      "updated": "2026-12-24"
     },
     {
       "slug": "seefood-hotdog-ml",
-      "title": "seefood: Hot Dog Detection with Machine Learning",
-      "excerpt": "The HBO Silicon Valley \"Not Hotdog\" app, made real. A subway food classifier that distinguishes hot dogs from other foods using computer vision.",
-      "date": "2017-06-15",
+      "title": "seefood: the hot dog app, but for Subway",
+      "excerpt": "Silicon Valley's hot dog app, except it looks for a Subway. There's no model of mine in it, just a food recognition API and a threshold.",
+      "date": "2017-12-02",
       "category": "Hackathon",
       "tags": [
-        "Hackathon",
-        "ML",
-        "Computer Vision",
-        "TensorFlow"
+        "JavaScript",
+        "Machine learning",
+        "Hackathon"
       ],
-      "readTime": "4 min",
+      "readTime": "1 min",
       "featured": false,
-      "content": "<article class=\"article-content\">\n<h2>The Joke</h2>\n<p>HBO's Silicon Valley featured an app that could tell if something was a hot dog. It was a punchline about startup culture—solving trivial problems with maximum engineering effort.</p>\n<blockquote>\n<p>We decided the joke deserved to be real.</p>\n</blockquote>\n\n<h2>The Technical Challenge</h2>\n<p>Building a hot dog classifier sounds simple. It's a binary classification problem: hot dog or not hot dog. But the real world is messy:</p>\n<ul>\n<li>Hot dogs in buns vs. out of buns</li>\n<li>Corn dogs (technically hot dogs?)</li>\n<li>Bratwurst, sausages, similar tube-shaped foods</li>\n<li>Lighting, angles, backgrounds</li>\n</ul>\n\n<h2>The Model</h2>\n<p>We fine-tuned MobileNet on ~5,000 labeled images. The twist: we specifically included \"confusing negatives\"—foods that look like hot dogs but aren't. The model learned subtle features: bun texture, condiment patterns, casing sheen.</p>\n\n<h2>The Result</h2>\n<p>92% accuracy on the test set. 100% accuracy on the only metric that mattered: making people laugh when it correctly identified their lunch.</p>\n</article>"
+      "content": "<article class=\"article-content\">\n<p>In HBO's Silicon Valley, someone builds an app that's meant to be \"the Shazam for food\". It can only tell you whether something is a hot dog. seefood is that app, except it tells you whether something is a Subway.</p>\n\n<p>I built it in a day in December 2017, and it copies the joke down to the \"Touch to SEEFOOD\" button. Take a photo, watch it say \"Evaluating...\", and get a tick or a cross.</p>\n\n<h2>The machine learning</h2>\n\n<p>I didn't train anything. The photo goes to a small Express server, which sends it to Clarifai's ready-made food model. That returns a list of foods, each with a confidence score. Then comes the clever part:</p>\n\n<pre><code>imageContains(data.clarifai, 'sandwich', 0.90)</code></pre>\n\n<p>If it's at least 90% sure there's a sandwich, it's a Subway. Any sandwich will do.</p>\n\n<h2>The other three commits</h2>\n\n<p>The last commit is \"spinner and correct orientation\". Phones often save a photo sideways with a note saying which way is up, and browsers at the time didn't reliably read it. Turning the preview the right way round needed its own library.</p>\n\n<p>The recognition is one API call. Most of the code is there to make it feel like the app from the show.</p>\n</article>",
+      "repo": "https://github.com/PandelisZ/seefood",
+      "updated": "2026-12-24"
     },
     {
       "slug": "serverless-go-contact-forms",
-      "title": "Serverless Go: Contact Forms Without PHP",
-      "excerpt": "The serverless-go-forms project: handle contact form submissions with AWS Lambda and Go. No servers to manage, no PHP security nightmares.",
-      "date": "2018-09-01",
-      "category": "Serverless",
+      "title": "A contact form without PHP",
+      "excerpt": "serverless-go-forms is a small Go function on AWS Lambda that takes a contact form and sends it to your email and Slack.",
+      "date": "2018-03-20",
+      "category": "Open source",
       "tags": [
-        "Serverless",
         "Go",
         "AWS Lambda",
-        "DevOps"
+        "Open source"
       ],
-      "readTime": "6 min",
+      "readTime": "1 min",
       "featured": false,
-      "content": "<article class=\"article-content\">\n<h2>The PHP Problem</h2>\n<p>Contact forms on static sites usually mean PHP. And PHP on shared hosting is a security disaster waiting to happen. Outdated versions, vulnerable mail() implementations, form spam.</p>\n<blockquote>\n<p>I wanted contact forms without servers. Enter AWS Lambda.</p>\n</blockquote>\n\n<h2>The Architecture</h2>\n<p>serverless-go-forms provides a simple Lambda function that:</p>\n<ol>\n<li>Receives POST from static site via API Gateway</li>\n<li>Validates input (honeypot, rate limiting)</li>\n<li>Sends via SES or forwards to another endpoint</li>\n<li>Returns CORS-friendly response</li>\n</ol>\n\n<h2>Go on Lambda</h2>\n<p>Go compiles to a single binary. Cold starts are fast (~10ms). The runtime is minimal. Deployment is a ZIP upload.</p>\n<pre><code class=\"language-go\">func handler(ctx context.Context, req events.APIGatewayProxyRequest) (events.APIGatewayProxyResponse, error) {\n    var form ContactForm\n    if err := json.Unmarshal([]byte(req.Body), &amp;form); err != nil {\n        return response(400, \"Invalid JSON\"), nil\n    }\n    \n    if err := validate(form); err != nil {\n        return response(400, err.Error()), nil\n    }\n    \n    if err := sendEmail(form); err != nil {\n        return response(500, \"Failed to send\"), nil\n    }\n    \n    return response(200, \"Message sent\"), nil\n}</code></pre>\n\n<h2>Cost</h2>\n<p>The Lambda free tier covers 1M requests/month. For a personal site, that's effectively free. Compare to $5-10/month for shared hosting.</p>\n</article>"
+      "content": "<article class=\"article-content\">\n<p>A static site doesn't need a server until someone wants to contact you. serverless-go-forms is a small Go function for AWS Lambda that handles that one job, so you don't have to run PHP just to have a contact form.</p>\n\n<h2>What it does</h2>\n\n<p>You post a sender and a message to it. It accepts JSON, or the format an ordinary HTML form sends, so it works without any JavaScript on the page:</p>\n\n<pre><code>from=sender@example.com&amp;message=Hello%20there</code></pre>\n\n<p>It then passes the message on to email, through Mailgun, and to a Slack channel. Both are always tried. If one fails, the other still gets the message, and the sender sees an error.</p>\n\n<p>That last part means someone might send the same message twice. For a contact form I'd take that over losing one.</p>\n\n<h2>Adding somewhere else to send it</h2>\n\n<p>Each destination is one small file with a <code>Send</code> method that reads its keys from the environment. The code has switches for SMTP and Twilio too, but I never wrote those.</p>\n\n<h2>Before you use it</h2>\n\n<ul>\n<li><strong>There's no spam protection.</strong> No honeypot, no rate limit and no check that the sender is a real address.</li>\n<li><strong>It accepts requests from any site</strong> until you set your own domain in <code>serverless.yml</code>.</li>\n<li><strong>It's from 2018.</strong> It targets Lambda's <code>go1.x</code> runtime, which AWS has retired, and uses <code>dep</code>, which came before Go modules. You'd need to update both to deploy it today.</li>\n</ul>\n\n<p>The idea has aged better than the build files. It's still about the smallest useful thing you can put on Lambda.</p>\n</article>",
+      "repo": "https://github.com/PandelisZ/serverless-go-forms",
+      "updated": "2026-12-24"
     },
     {
       "slug": "docker-to-podman-migration",
@@ -556,20 +564,21 @@
     },
     {
       "slug": "nestjs-redis-streams",
-      "title": "nestjs-redis-streams",
-      "excerpt": "An open-source npm package providing Redis Streams integration for NestJS applications.",
-      "date": "2023-03-15",
-      "category": "Open Source",
+      "title": "Shutting down a Redis Streams worker without losing messages",
+      "excerpt": "My fork of nestjs-redis-streams supports NestJS 11, finishes its work before it stops, and picks up messages left behind by workers that died.",
+      "date": "2025-10-13",
+      "category": "Open source",
       "tags": [
-        "Node.js",
+        "TypeScript",
         "NestJS",
-        "Redis",
-        "Streams",
-        "Open Source"
+        "Redis"
       ],
-      "readTime": "3 min",
+      "readTime": "1 min",
       "featured": false,
-      "content": "<article class=\"article-content\">\n<p>nestjs-redis-streams is an open-source npm package that provides easy integration of Redis Streams into NestJS applications. It offers decorators, message handlers, and configuration utilities for building event-driven microservices with Redis as the message broker.</p>\n</article>"
+      "content": "<article class=\"article-content\">\n<p><code>@pandelis/nestjs-redis-streams</code> lets NestJS services talk to each other over Redis Streams. It's a fork: <a href=\"https://github.com/tamimaj/nestjs-redis-streams\" target=\"_blank\" rel=\"noopener\">the original</a> is by Tamim Abbas Aljuratli, and the design is his. I updated it for NestJS 11 and worked on what happens when a worker stops.</p>\n\n<h2>Why stopping is the hard part</h2>\n\n<p>With Redis Streams, a message is handed to one worker in a group, and it stays marked as pending until that worker says it's done. If the worker disappears first, the message isn't lost, but nobody else picks it up either. It waits under the name of a worker that no longer exists.</p>\n\n<p>Every deploy replaces your workers, so this comes up a lot.</p>\n\n<h2>Stopping cleanly</h2>\n\n<p>When the process is told to stop, the fork stops asking for new messages, waits for the ones in progress, and then closes its connections. You can limit the wait:</p>\n\n<pre><code>new RedisStreamStrategy({\n  connection: { url: 'redis://localhost:6379' },\n  streams: { block: 5000, consumer: 'users-1', consumerGroup: 'users' },\n  shutdown: { drainTimeoutMs: 30000 },\n});</code></pre>\n\n<p>Without a limit it waits for as long as the work takes.</p>\n\n<h2>Cleaning up after a crash</h2>\n\n<p>Some workers never get the chance to stop cleanly. So when a new one starts, it looks for workers in its group that have been idle too long, claims the messages they left, and then removes them.</p>\n\n<p>A message can therefore be handled twice, if the first worker finished the job but died before saying so. Your handlers need to be safe to run again.</p>\n\n<h2>Install</h2>\n\n<pre><code>npm install @pandelis/nestjs-redis-streams</code></pre>\n\n<p>It's meant as a drop-in replacement for the original, so you should only need to change the import. The README's examples still use the original package name.</p>\n</article>",
+      "repo": "https://github.com/PandelisZ/nestjs-redis-streams",
+      "site": "https://www.npmjs.com/package/@pandelis/nestjs-redis-streams",
+      "updated": "2026-12-24"
     },
     {
       "slug": "multi-agent-orchestration-reinvent",
