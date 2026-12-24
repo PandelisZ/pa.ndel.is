@@ -8,6 +8,15 @@
   const formatDate = date => new Date(`${date}T00:00:00Z`)
     .toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' });
 
+  function renderSoftware(software) {
+    if (!software) return '';
+    const rows = [['Written in', software.language], ['Runs on', software.platform], ['Licence', software.licence]]
+      .filter(row => row[1]).map(row => `<div><dt>${row[0]}</dt><dd>${escapeHtml(row[1])}</dd></div>`);
+    if (software.install) rows.push(`<div><dt>Install</dt><dd><code>${escapeHtml(software.install)}</code></dd></div>`);
+    return `<aside class="software" aria-label="About ${escapeHtml(software.name)}">
+      <p>${escapeHtml(software.summary)}</p><dl>${rows.join('')}</dl></aside>`;
+  }
+
   function renderArticle(article, articles) {
     const local = articles.filter(item => item && item.slug && !item.externalLink);
     const index = local.findIndex(item => item.slug === article.slug);
@@ -25,13 +34,14 @@
       <header class="article-hero${cover ? ' article-hero--cover' : ''}">
         <h1>${escapeHtml(article.title)}</h1>
         <div class="article-facts">
+          <a href="/about.html" rel="author">Pandelis Zembashis</a>
           ${article.date ? `<time datetime="${escapeHtml(article.date)}">${formatDate(article.date)}</time>` : ''}
           ${article.readTime ? `<span>${escapeHtml(article.readTime)} read</span>` : ''}
           ${project}
         </div>
         ${cover}
       </header>
-      <div class="article-body">${content}</div>
+      <div class="article-body">${renderSoftware(article.software)}${content}</div>
     </div>
     <nav class="article-next" aria-label="More writing">${link(local[index - 1], 'Previous')}${link(local[index + 1], 'Next')}</nav>`;
   }

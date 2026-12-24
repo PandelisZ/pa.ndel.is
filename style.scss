@@ -535,6 +535,21 @@ a {
 
 .post-row__where { display: block; margin-top: 6px; font-weight: 650; }
 
+// PROJECT FACTS
+.software {
+    max-width: 680px;
+    margin: 0 auto clamp(36px, 4vw, 60px);
+    padding: 24px;
+    background: #f4f2e9;
+
+    p { font-size: 20px; font-weight: 650; line-height: 1.35; }
+    dl { margin: 18px 0 0; font-size: 16px; }
+    dl > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-top: 1px solid #d9d7cf; }
+    dt { font-weight: 650; }
+    dd { margin: 0; }
+    code { font: 400 14px $mono; overflow-wrap: anywhere; }
+}
+
 // ARTICLE
 .article-hero {
     background: var(--bg);

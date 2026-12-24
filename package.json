@@ -3,15 +3,18 @@
     "@playwright/test": "^1.59.1",
     "cssnano": "^4.1.10",
     "gh-pages": "^6.3.0",
-    "sass": "^1.17.2"
+    "image-size": "^1.2.1",
+    "sass": "^1.17.2",
+    "turndown": "^7.2.5",
+    "turndown-plugin-gfm": "^1.0.2"
   },
   "scripts": {
-    "start": "parcel index.html writing.html talks.html article.html",
-    "build": "rm -rf dist && parcel build index.html writing.html talks.html article.html --out-dir dist --public-url ./ && node scripts/build-pages.js",
+    "start": "parcel index.html writing.html talks.html about.html article.html",
+    "build": "rm -rf dist && parcel build index.html writing.html talks.html about.html article.html --out-dir dist --public-url ./ && node scripts/build-pages.js",
     "og": "node scripts/build-og.js",
     "activity": "node scripts/update-activity.js",
     "deploy": "npm run gh-pages",
-    "deploy:cf": "npm run build && npx -y cf@1.4.0 deploy dist",
+    "deploy:cf": "npm run build && npx -y cf@1.4.0 deploy dist && node scripts/indexnow.js",
     "gh-pages": "gh-pages -d dist -b gh-pages"
   },
   "dependencies": {

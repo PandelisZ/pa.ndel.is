@@ -57,7 +57,8 @@ function card(article) {
   const cards = [
     ['home', kinetic('Pandelis Zembashis', 'Founder of Composal')],
     ['writing', kinetic('Writing', 'Pandelis Zembashis')],
-    ['talks', kinetic('Talks', 'Pandelis Zembashis')]
+    ['talks', kinetic('Talks', 'Pandelis Zembashis')],
+    ['about', kinetic('About', 'Pandelis Zembashis')]
   ].concat(articles.map(article => [article.slug, card(article)]));
   const only = process.argv.slice(2);
 
