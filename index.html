@@ -4,7 +4,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Pandelis Zembashis | Cofounder of Composal</title>
     <link rel="stylesheet" href="./style.scss">
     <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-icon-180x180.png">
@@ -20,160 +19,162 @@
     <meta property="og:description" content="Pandelis is cofounder of Composal (composal.com). Based in London.">
     <meta property="og:type" content="profile">
     <meta property="og:image" content="https://pa.ndel.is/social-banner.png">
-
 </head>
 
 <body>
+    <header class="site-head">
+        <a href="./index.html">Pandelis Zembashis</a>
+        <nav aria-label="Site">
+            <a href="./index.html#projects">Projects</a>
+            <a href="./writing.html">Writing</a>
+            <a href="./talks.html">Talks</a>
+        </nav>
+    </header>
 
-    <div class="grid-lines"></div>
-
-    <nav class="persistent-nav" aria-label="Site">
-        <a href="talks.html" data-internal-link data-cursor="hover">Talks</a>
-        <a href="writing.html" data-internal-link data-cursor="hover" class="persistent-nav__highlight">Writing</a>
-    </nav>
-
-    <section class="blade blade__overflow hero-brutalist">
-        <div class="hero-border top"></div>
-        <div class="hero-border left"></div>
-        <canvas id="hero-canvas"></canvas>
-        <div class="blade--left">
-            <h1 class="hero-text">Pandelis Zembashis</h1>
-        </div>
-        <div class="blade--right">
-            <h1 class="hero-text-secondary">Cofounder @ Composal</h1>
-        </div>
-        <div class="hero-border bottom"></div>
-        <div class="hero-border right"></div>
+    <section class="kinetic kinetic--home" data-kinetic>
+        <h1>Pandelis Zembashis</h1>
     </section>
+    <div class="hero-foot">
+        <span>Cofounder of <a href="https://composal.com">Composal</a></span>
+        <span>London</span>
+    </div>
 
-    <div class="content">
-        <div class="title" id="profile" data-section="01">
-            <h1 data-text-reveal>profile</h1>
-            <div class="nav" style="display:none">
-                <h2><a href="#current">Shipping</a></h2>
-                <h2><a href="#projects">Projects</a></h2>
-                <h2><a href="#media">In the Media</a></h2>
-                <h2><a href="#social">Me on the web</a></h2>
-                <h2><a href="writing.html" data-internal-link>WRITING</a></h2>
-            </div>
-        </div>
-
-        <div class="box profile current">
+    <section class="profile" id="profile">
+        <p class="profile__lead">
+            Heyo <span class="visitorName" contenteditable="true" spellcheck="false" role="textbox" aria-label="Your name">{visitor}</span>, I build things that help people build things.
+        </p>
+        <div class="profile__more">
             <p>
-                👋Heyo <span class="visitorName" contenteditable="true">{visitor}</span>,
-            </p>
-            <p>
-                I build things that help people build things.
-            </p>
-            <p>
-                Cofounder of <a href="https://composal.com">Composal</a>.
-            </p>
-            <p>
-                These days that mostly means being a <a href="#current">slave to the tokens</a> — pairing with AI agents all day
+                These days that mostly means being a <a href="#current">slave to the tokens</a>: pairing with AI agents all day
                 to build things like the projects below, instead of writing every line myself.
             </p>
             <p>
-                In other news check out some of my <a href="#projects">👨‍🔧 projects</a>, <a href="writing.html" data-internal-link>📝
-                    writing</a> or drop a follow on <a href="https://twitter.com/pandelisz">🐦 twitter</a>
-                to reinforce my vanity.
+                In other news check out some of my <a href="#projects">projects</a>, <a href="writing.html">writing</a>
+                or drop a follow on <a href="https://twitter.com/pandelisz">twitter</a> to reinforce my vanity.
             </p>
-            <p>
-                K thanks bye.
-            </p>
+            <p>K thanks bye.</p>
         </div>
+    </section>
 
-        <div class="box profile previous" style="display: none;">
-            <p>
-                👋Heyo <span class="visitorName" contenteditable="true">{visitor}</span>,
-            </p>
-            <p>
-                I build websites and services for people that choose to give me a wage.
-                Weapon of choice is JavaScript. Dabble with React and Go. PHP developer by trade. Educated in Python, Java and F#.
-            </p>
-            <p>
-                In other news check out some of my <a href="#projects">👨‍🔧 projects</a>, <a href="writing.html" data-internal-link>📝
-                    writing</a> or drop a follow on <a href="https://twitter.com/pandelisz">🐦 twitter</a>
-                to reinforce my vanity.
-            </p>
-            <p>
-                K thanks bye.
-            </p>
-        </div>
+    <section class="activity">
+        <h2>The last 13 weeks</h2>
+        <p class="activity__note"></p>
+        <div class="activity__chart"></div>
+    </section>
 
-    </div>
-    <div class="content">
-
-        <div class="title" id="current" data-section="01b">
-            <h1 data-text-reveal>shipping</h1>
-            <div class="nav" style="display:none">
-                <h2><a href="#profile">Profile</a></h2>
-                <h2><a href="#projects">Projects</a></h2>
-                <h2><a href="#media">In the Media</a></h2>
-                <h2><a href="#social">Me on the web</a></h2>
-                <h2><a href="writing.html" data-internal-link>WRITING</a></h2>
-            </div>
-        </div>
-
-        <div>
-            <div class="grid grid--showcase">
-
-                <div class="grid__item showcase-card">
-                    <img class="showcase-card__shot" src="/public/projects/roder.jpg" alt="Roder homepage hero, runtime infrastructure for coding agents" loading="lazy">
-                    <div class="project--title">
-                        <a href="https://roder.sh" target="_blank" rel="noopener" data-cursor="hover">roder.sh</a>
-                    </div>
-                    <p>
-                        A Rust-native, extension-first harness for coding agents — the stable runtime underneath the TUI, app-server, and every provider integration, so teams stop rebuilding the same agent plumbing from scratch.
-                    </p>
-                    <ul class="project--meta">
-                        <li class="project-date">2026</li>
-                        <li>rust</li>
-                        <li>agents</li>
-                    </ul>
+    <section class="panels" id="current" aria-label="Current projects">
+        <article class="panel" data-project="roder">
+            <h3><a href="/article/roder">Roder</a></h3>
+            <div class="panel__text">
+                <p>A coding agent for your terminal, and the Rust runtime underneath it that my other tools are built on. Extend it with your own providers, tools and sandboxes instead of forking it.</p>
+                <div class="panel__links">
+                    <a class="btn" href="/article/roder">Read the post</a>
+                    <a href="https://github.com/RoderAI/roder">GitHub</a>
+                    <a href="https://roder.sh">roder.sh</a>
                 </div>
-
-                <div class="grid__item showcase-card">
-                    <img class="showcase-card__shot" src="/public/projects/vex.jpg" alt="Vex homepage hero, monorepo source control for the agentic era" loading="lazy">
-                    <div class="project--title">
-                        <a href="https://vex.sc" target="_blank" rel="noopener" data-cursor="hover">vex.sc</a>
-                    </div>
-                    <p>
-                        Monorepo-first source control built for a world where agents commit as often as humans — a live JJ-native graph that ties source, runtime signals, and deploys into one continuously rebuilding loop.
-                    </p>
-                    <ul class="project--meta">
-                        <li class="project-date">2026</li>
-                        <li>version control</li>
-                        <li>desktop</li>
-                    </ul>
+            </div>
+            <a class="panel__shot" href="/article/roder" tabindex="-1" aria-hidden="true"><img src="/public/projects/roder-flash.webp" alt="" width="1800" height="1125" loading="lazy" style="view-transition-name: cover-roder"></a>
+        </article>
+        <article class="panel" data-project="vci">
+            <h3><a href="/article/verifiable-ci">vci</a></h3>
+            <div class="panel__text">
+                <p>Signs the tests you already ran on your machine, so CI can check the proof and skip them. Works with Vitest, pytest, Go, Cargo and Rails.</p>
+                <div class="panel__links">
+                    <a class="btn" href="/article/verifiable-ci">Read the post</a>
+                    <a href="https://github.com/PandelisZ/cryptographically-verifiable-ci-runner">GitHub</a>
+                    <a href="https://pandelisz.github.io/cryptographically-verifiable-ci-runner/">Docs</a>
                 </div>
-
             </div>
-        </div>
-
-    </div>
-    <div class="content">
-
-        <div class="title" id="projects" data-section="02">
-            <h1 data-text-reveal>projects</h1>
-            <div class="nav" style="display:none">
-                <h2><a href="#profile">Profile</a></h2>
-                <h2><a href="#current">Shipping</a></h2>
-                <h2><a href="#media">In the Media</a></h2>
-                <h2><a href="#social">Me on the web</a></h2>
-                <h2><a href="writing.html" data-internal-link>WRITING</a></h2>
+            <a class="panel__shot" href="/article/verifiable-ci" tabindex="-1" aria-hidden="true"><img src="/public/projects/vci.webp" alt="" width="1800" height="1125" loading="lazy" style="view-transition-name: cover-verifiable-ci"></a>
+        </article>
+        <article class="panel" data-project="rumomail">
+            <h3><a href="/article/rumomail">RumoMail</a></h3>
+            <div class="panel__text">
+                <p>A native Gmail client for the Mac that opens straight onto your inbox, works offline, and sorts your mail into channels.</p>
+                <div class="panel__links">
+                    <a class="btn" href="/article/rumomail">Read the post</a>
+                    <a href="https://github.com/PandelisZ/rumomail">GitHub</a>
+                    <a href="https://rumomail.com">rumomail.com</a>
+                </div>
             </div>
-        </div>
+            <a class="panel__shot" href="/article/rumomail" tabindex="-1" aria-hidden="true"><img src="/public/projects/rumomail.webp" alt="" width="1800" height="1126" loading="lazy" style="view-transition-name: cover-rumomail"></a>
+        </article>
+        <article class="panel" data-project="codex-remote">
+            <h3><a href="/article/codex-remote">Codex Remote</a></h3>
+            <div class="panel__text">
+                <p>Press a button in the menu bar and get a cloud machine with Codex and Claude Code already living on it.</p>
+                <div class="panel__links">
+                    <a class="btn" href="/article/codex-remote">Read the post</a>
+                    <a href="https://github.com/PandelisZ/codex-remote">GitHub</a>
+                    <a href="https://codexremote.io">codexremote.io</a>
+                </div>
+            </div>
+            <a class="panel__shot" href="/article/codex-remote" tabindex="-1" aria-hidden="true"><img src="/public/projects/codex-remote.webp" alt="" width="768" height="608" loading="lazy" style="view-transition-name: cover-codex-remote"></a>
+        </article>
+        <article class="panel" data-project="searchlight">
+            <h3><a href="/article/searchlight">Searchlight</a></h3>
+            <div class="panel__text">
+                <p>A Mac launcher for your apps, your Codex and Claude Code threads, and every file that came out of them.</p>
+                <div class="panel__links">
+                    <a class="btn" href="/article/searchlight">Read the post</a>
+                    <a href="https://github.com/PandelisZ/searchlight">GitHub</a>
+                    <a href="https://pandelisz.github.io/searchlight/">Download</a>
+                </div>
+            </div>
+            <a class="panel__shot" href="/article/searchlight" tabindex="-1" aria-hidden="true"><img src="/public/projects/searchlight.webp" alt="" width="1680" height="1288" loading="lazy" style="view-transition-name: cover-searchlight"></a>
+        </article>
+        <article class="panel" data-project="tuiwright">
+            <h3><a href="/article/tuiwright">tuiwright</a></h3>
+            <div class="panel__text">
+                <p>Playwright for terminal apps. Run your real program in a real terminal, press keys, and check what is on the screen.</p>
+                <div class="panel__links">
+                    <a class="btn" href="/article/tuiwright">Read the post</a>
+                    <a href="https://github.com/PandelisZ/tuiwright">GitHub</a>
+                    <a href="https://pandelisz.github.io/tuiwright/">Docs</a>
+                </div>
+            </div>
+            <a class="panel__shot" href="/article/tuiwright" tabindex="-1" aria-hidden="true"><img src="/public/projects/tuiwright.webp" alt="" width="1800" height="1125" loading="lazy" style="view-transition-name: cover-tuiwright"></a>
+        </article>
+        <article class="panel" data-project="vex">
+            <h3><a href="https://vex.sc">Vex</a></h3>
+            <div class="panel__text">
+                <p>Monorepo-first source control for a world where agents commit as often as people do.</p>
+                <div class="panel__links">
+                    <a class="btn" href="https://vex.sc">vex.sc</a>
+                </div>
+            </div>
+            <a class="panel__shot" href="https://vex.sc" tabindex="-1" aria-hidden="true"><img src="/public/projects/vex.jpg" alt="" loading="lazy"></a>
+        </article>
+    </section>
 
-        <div>
+    <section class="index" id="projects">
+        <h2>Everything else</h2>
             <div class="grid">
-
-                <div class="grid__item">
-                    <h3 class="project-category">published packages</h3>
+                <div class="grid__item grid__item--head"><h3 class="project-category">Also active</h3></div>
+                <div class="grid__item" data-readme="https://raw.githubusercontent.com/RoderAI/roder-desktop/main/README.md">
+                    <div class="project--title"><a href="https://github.com/RoderAI/roder-desktop">roder-desktop</a></div>
+                    <p>A desktop workbench for coding agents: threads, terminal, browser, files and code review in one window</p>
+                    <ul class="project--meta"><li class="project-date">2026</li><li>typescript</li><li>agents</li></ul>
                 </div>
-
+                <div class="grid__item" data-readme="https://raw.githubusercontent.com/PandelisZ/claude-agent-sdk-rust/main/README.md">
+                    <div class="project--title"><a href="https://github.com/PandelisZ/claude-agent-sdk-rust">claude-code-sdk-rust</a></div>
+                    <p>A community Rust SDK for the Claude Code CLI, kept in step with the official Python one</p>
+                    <ul class="project--meta"><li class="project-date">2026</li><li>rust</li><li>sdk</li></ul>
+                </div>
+                <div class="grid__item" data-readme="https://raw.githubusercontent.com/PandelisZ/look-mum-no-hands/main/README.md">
+                    <div class="project--title"><a href="https://github.com/PandelisZ/look-mum-no-hands">look-mum-no-hands</a></div>
+                    <p>Local macOS MCP server that lets AI agents inspect and operate desktop apps</p>
+                    <ul class="project--meta"><li class="project-date">2026</li><li>swift</li><li>mcp</li></ul>
+                </div>
+                <div class="grid__item" data-readme="https://raw.githubusercontent.com/PandelisZ/gta-san-astra/main/README.md">
+                    <div class="project--title"><a href="https://github.com/PandelisZ/gta-san-astra">gta-san-astra</a></div>
+                    <p>Autonomous driving in GTA San Andreas from the frames alone</p>
+                    <ul class="project--meta"><li class="project-date">2026</li><li>python</li><li>research</li></ul>
+                </div>
+                <div class="grid__item grid__item--head"><h3 class="project-category">Published packages</h3></div>
                 <div class="grid__item">
                     <div class="project--title">
-                        <a href="https://www.npmjs.com/package/@composal/cli" target="_blank" rel="noopener" data-cursor="hover">@composal/cli</a>
+                        <a href="https://www.npmjs.com/package/@composal/cli" target="_blank" rel="noopener">@composal/cli</a>
                     </div>
                     <p>
                         Composal CLI for Verify, hosted apps, deployments, secrets, and agent setup.
@@ -184,10 +185,9 @@
                         <li>cli</li>
                     </ul>
                 </div>
-
                 <div class="grid__item">
                     <div class="project--title">
-                        <a href="https://www.npmjs.com/package/@roderai/roder" target="_blank" rel="noopener" data-cursor="hover">@roderai/roder</a>
+                        <a href="https://www.npmjs.com/package/@roderai/roder" target="_blank" rel="noopener">@roderai/roder</a>
                     </div>
                     <p>
                         Roder native coding agent CLI.
@@ -198,10 +198,9 @@
                         <li>cli</li>
                     </ul>
                 </div>
-
                 <div class="grid__item">
                     <div class="project--title">
-                        <a href="https://www.npmjs.com/package/@roderai/sdk" target="_blank" rel="noopener" data-cursor="hover">@roderai/sdk</a>
+                        <a href="https://www.npmjs.com/package/@roderai/sdk" target="_blank" rel="noopener">@roderai/sdk</a>
                     </div>
                     <p>
                         TypeScript SDK for the Roder app-server JSON-RPC API.
@@ -212,10 +211,9 @@
                         <li>typescript</li>
                     </ul>
                 </div>
-
                 <div class="grid__item">
                     <div class="project--title">
-                        <a href="https://www.npmjs.com/package/@roderai/edit-tools" target="_blank" rel="noopener" data-cursor="hover">@roderai/edit-tools</a>
+                        <a href="https://www.npmjs.com/package/@roderai/edit-tools" target="_blank" rel="noopener">@roderai/edit-tools</a>
                     </div>
                     <p>
                         Roder-grade edit tools for JavaScript agent runtimes.
@@ -226,12 +224,8 @@
                         <li>agents</li>
                     </ul>
                 </div>
-
-                <div class="grid__item">
-                    <h3 class="project-category">recent work</h3>
-                </div>
-
-                <div class="grid__item readme" data-readme="https://raw.githubusercontent.com/PandelisZ/musiccore/main/README.md">
+                <div class="grid__item grid__item--head"><h3 class="project-category">Recent work</h3></div>
+                <div class="grid__item" data-readme="https://raw.githubusercontent.com/PandelisZ/musiccore/main/README.md">
                     <div class="project--title">
                         <a href="https://github.com/PandelisZ/musiccore">
                             musiccore
@@ -246,8 +240,7 @@
                         <li>cloudflare</li>
                     </ul>
                 </div>
-
-                <div class="grid__item readme" data-readme="https://raw.githubusercontent.com/PandelisZ/codex-web-sdk/master/README.md">
+                <div class="grid__item" data-readme="https://raw.githubusercontent.com/PandelisZ/codex-web-sdk/master/README.md">
                     <div class="project--title">
                         <a href="https://github.com/PandelisZ/codex-web-sdk">
                             codex-web-sdk
@@ -262,8 +255,7 @@
                         <li>sdk</li>
                     </ul>
                 </div>
-
-                <div class="grid__item readme" data-readme="https://raw.githubusercontent.com/PandelisZ/gutgd/master/README.md">
+                <div class="grid__item" data-readme="https://raw.githubusercontent.com/PandelisZ/gutgd/master/README.md">
                     <div class="project--title">
                         <a href="https://github.com/PandelisZ/gutgd">
                             gutgd
@@ -278,8 +270,7 @@
                         <li>gamedev</li>
                     </ul>
                 </div>
-
-                <div class="grid__item readme" data-readme="https://raw.githubusercontent.com/PandelisZ/gut/master/README.md">
+                <div class="grid__item" data-readme="https://raw.githubusercontent.com/PandelisZ/gut/master/README.md">
                     <div class="project--title">
                         <a href="https://github.com/PandelisZ/gut">
                             gut
@@ -294,8 +285,7 @@
                         <li>ai</li>
                     </ul>
                 </div>
-
-                <div class="grid__item readme" data-readme="https://raw.githubusercontent.com/PandelisZ/skills/master/README.md">
+                <div class="grid__item" data-readme="https://raw.githubusercontent.com/PandelisZ/skills/master/README.md">
                     <div class="project--title">
                         <a href="https://github.com/PandelisZ/skills">
                             skills
@@ -310,8 +300,7 @@
                         <li>tooling</li>
                     </ul>
                 </div>
-
-                <div class="grid__item readme" data-readme="https://raw.githubusercontent.com/PandelisZ/codex-in-the-kernel/main/README.md">
+                <div class="grid__item" data-readme="https://raw.githubusercontent.com/PandelisZ/codex-in-the-kernel/main/README.md">
                     <div class="project--title">
                         <a href="https://github.com/PandelisZ/codex-in-the-kernel">
                             codex-in-the-kernel
@@ -326,8 +315,7 @@
                         <li>research</li>
                     </ul>
                 </div>
-
-                <div class="grid__item readme" data-readme="https://raw.githubusercontent.com/PandelisZ/jalla/master/README.md">
+                <div class="grid__item" data-readme="https://raw.githubusercontent.com/PandelisZ/jalla/master/README.md">
                     <div class="project--title">
                         <a href="https://github.com/PandelisZ/jalla">
                             jalla
@@ -342,12 +330,8 @@
                         <li>ai</li>
                     </ul>
                 </div>
-
-                <div class="grid__item">
-                    <h3 class="project-category">latest npm</h3>
-                </div>
-
-                <div class="grid__item readme" data-readme="https://raw.githubusercontent.com/pandelisz/codex-web-sdk/master/README.md">
+                <div class="grid__item grid__item--head"><h3 class="project-category">Recent npm</h3></div>
+                <div class="grid__item" data-readme="https://raw.githubusercontent.com/pandelisz/codex-web-sdk/master/README.md">
                     <div class="project--title">
                         <a href="https://www.npmjs.com/package/@pandelis/codex-web-sdk">
                             @pandelis/codex-web-sdk
@@ -362,8 +346,7 @@
                         <li>sdk</li>
                     </ul>
                 </div>
-
-                <div class="grid__item readme" data-readme="https://raw.githubusercontent.com/pandelisz/codex-web-sdk/master/README.md">
+                <div class="grid__item" data-readme="https://raw.githubusercontent.com/pandelisz/codex-web-sdk/master/README.md">
                     <div class="project--title">
                         <a href="https://www.npmjs.com/package/@pandelis/codex-web-sdk-react">
                             @pandelis/codex-web-sdk-react
@@ -378,8 +361,7 @@
                         <li>typescript</li>
                     </ul>
                 </div>
-
-                <div class="grid__item readme" data-readme="https://raw.githubusercontent.com/pandelisz/codex-web-sdk/master/README.md">
+                <div class="grid__item" data-readme="https://raw.githubusercontent.com/pandelisz/codex-web-sdk/master/README.md">
                     <div class="project--title">
                         <a href="https://www.npmjs.com/package/@pandelis/codex-web-sdk-ui">
                             @pandelis/codex-web-sdk-ui
@@ -394,8 +376,7 @@
                         <li>typescript</li>
                     </ul>
                 </div>
-
-                <div class="grid__item readme" data-readme="https://raw.githubusercontent.com/CosineAI/claw/main/README.md">
+                <div class="grid__item" data-readme="https://raw.githubusercontent.com/CosineAI/claw/main/README.md">
                     <div class="project--title">
                         <a href="https://www.npmjs.com/package/@cosineai/claw-inference">
                             @cosineai/claw-inference
@@ -410,8 +391,7 @@
                         <li>ai</li>
                     </ul>
                 </div>
-
-                <div class="grid__item readme" data-readme="https://raw.githubusercontent.com/pandelisz/protoc-gen-nestjs/master/README.md">
+                <div class="grid__item" data-readme="https://raw.githubusercontent.com/pandelisz/protoc-gen-nestjs/master/README.md">
                     <div class="project--title">
                         <a href="https://www.npmjs.com/package/@pandelis/protoc-gen-nestjs">
                             @pandelis/protoc-gen-nestjs
@@ -426,8 +406,7 @@
                         <li>nestjs</li>
                     </ul>
                 </div>
-
-                <div class="grid__item readme" data-readme="https://raw.githubusercontent.com/pandelisz/protoc-gen-types-only/main/README.md">
+                <div class="grid__item" data-readme="https://raw.githubusercontent.com/pandelisz/protoc-gen-types-only/main/README.md">
                     <div class="project--title">
                         <a href="https://www.npmjs.com/package/@pandelis/protoc-gen-types-only">
                             @pandelis/protoc-gen-types-only
@@ -442,8 +421,7 @@
                         <li>typescript</li>
                     </ul>
                 </div>
-
-                <div class="grid__item readme" data-readme="https://raw.githubusercontent.com/pandelisz/nestjs-redis-streams/master/README.md">
+                <div class="grid__item" data-readme="https://raw.githubusercontent.com/pandelisz/nestjs-redis-streams/master/README.md">
                     <div class="project--title">
                         <a href="https://www.npmjs.com/package/@pandelis/nestjs-redis-streams">
                             @pandelis/nestjs-redis-streams
@@ -458,12 +436,8 @@
                         <li>redis</li>
                     </ul>
                 </div>
-
-                <div class="grid__item">
-                    <h3 class="project-category">github</h3>
-                </div>
-
-                <div class="grid__item readme" data-readme="https://raw.githubusercontent.com/PandelisZ/git-intro-slides/master/README.md">
+                <div class="grid__item grid__item--head"><h3 class="project-category">GitHub</h3></div>
+                <div class="grid__item" data-readme="https://raw.githubusercontent.com/PandelisZ/git-intro-slides/master/README.md">
                     <div class="project--title">
                         <a href="https://github.com/PandelisZ/git-intro-slides">
                             git-intro-slides
@@ -478,9 +452,9 @@
                         <li>website</li>
                     </ul>
                 </div>
-                <div class="grid__item readme" data-readme="https://raw.githubusercontent.com/PandelisZ/workshop-guestbook/master/README.md">
+                <div class="grid__item" data-readme="https://raw.githubusercontent.com/PandelisZ/workshop-guestbook/master/README.md">
                     <div class="project--title">
-                        <a href="https://github.com/PandelisZ/workshop-guestbook" class="text-bold flex-auto">
+                        <a href="https://github.com/PandelisZ/workshop-guestbook">
                             workshop-guestbook
                         </a>
                     </div>
@@ -493,9 +467,9 @@
                             <li>website</li>
                         </ul>
                 </div>
-                <div class="grid__item readme" data-readme="https://raw.githubusercontent.com/PandelisZ/Flagmatic5000/master/README.md">
+                <div class="grid__item" data-readme="https://raw.githubusercontent.com/PandelisZ/Flagmatic5000/master/README.md">
                     <div class="project--title">
-                        <a href="https://github.com/PandelisZ/Flagmatic5000" class="text-bold flex-auto">
+                        <a href="https://github.com/PandelisZ/Flagmatic5000">
                             Flagmatic5000
                         </a>
                     </div>
@@ -508,10 +482,9 @@
                         <li>go</li>
                     </ul>
                 </div>
-
-                <div class="grid__item readme" data-readme="https://raw.githubusercontent.com/PandelisZ/contributor-csv/master/README.md">
+                <div class="grid__item" data-readme="https://raw.githubusercontent.com/PandelisZ/contributor-csv/master/README.md">
                     <div class="project--title">
-                        <a href="https://github.com/PandelisZ/contributor-csv" class="text-bold flex-auto">
+                        <a href="https://github.com/PandelisZ/contributor-csv">
                             contributor-csv
                         </a>
                     </div>
@@ -524,12 +497,10 @@
                         <li>go</li>
                     </ul>
                 </div>
-
-                <div class="grid__item readme" data-readme="https://raw.githubusercontent.com/PandelisZ/serverless-go-forms/master/README.md">
+                <div class="grid__item" data-readme="https://raw.githubusercontent.com/PandelisZ/serverless-go-forms/master/README.md">
                     <div class="project--title">
-                        <a href="https://github.com/PandelisZ/serverless-go-forms" class="text-bold flex-auto">
+                        <a href="https://github.com/PandelisZ/serverless-go-forms">
                             serverless-go-forms
-
                         </a>
                     </div>
                     <p>
@@ -542,14 +513,10 @@
                         <li>go</li>
                     </ul>
                 </div>
-
-                <div class="grid__item">
-                    <h3 class="project-category">older npm</h3>
-                </div>
-
-                <div class="grid__item readme" data-readme="https://raw.githubusercontent.com/PandelisZ/sitemap-ping/master/README.md">
+                <div class="grid__item grid__item--head"><h3 class="project-category">Older npm</h3></div>
+                <div class="grid__item" data-readme="https://raw.githubusercontent.com/PandelisZ/sitemap-ping/master/README.md">
                     <div class="project--title">
-                        <a href="https://www.npmjs.com/package/@pandelis/sitemap-ping" class="text-bold flex-auto">
+                        <a href="https://www.npmjs.com/package/@pandelis/sitemap-ping">
                             @pandelis/sitemap-ping
                         </a>
                     </div>
@@ -562,7 +529,6 @@
                         <li>javascript</li>
                     </ul>
                 </div>
-
                 <div class="grid__item">
                     <div class="project--title">
                         <a href="https://www.npmjs.com/package/@pandelis/eslint-config-standard">
@@ -578,8 +544,7 @@
                         <li>javascript</li>
                     </ul>
                 </div>
-
-                <div class="grid__item readme" data-readme="https://raw.githubusercontent.com/PandelisZ/just-a-select/master/README.md">
+                <div class="grid__item" data-readme="https://raw.githubusercontent.com/PandelisZ/just-a-select/master/README.md">
                     <div class="project--title">
                         <a href="https://www.npmjs.com/package/just-a-select">
                             just-a-select
@@ -594,10 +559,7 @@
                         <li>javascript</li>
                     </ul>
                 </div>
-
-                <div class="grid__item">
-                    <h3 class="project-category">university coursework</h3>
-                </div>
+                <div class="grid__item grid__item--head"><h3 class="project-category">University coursework</h3></div>
                 <div class="grid__item">
                     <div class="project--title">
                         <a href="https://github.com/PandelisZ/bcu-functional">
@@ -627,10 +589,7 @@
                         <li>kotlin</li>
                     </ul>
                 </div>
-                <div class="grid__item">
-                    <h3 class="project-category">hackathon projects</h3>
-                </div>
-
+                <div class="grid__item grid__item--head"><h3 class="project-category">Hackathon projects</h3></div>
                 <div class="grid__item">
                     <div class="project--title">
                         <a href="https://github.com/PandelisZ/slackful">
@@ -661,7 +620,6 @@
                         <li>api</li>
                     </ul>
                 </div>
-
                 <div class="grid__item">
                     <div class="project--title">
                         <a href="https://github.com/PandelisZ/seefood">
@@ -677,7 +635,6 @@
                         <li>javascript</li>
                     </ul>
                 </div>
-
                 <div class="grid__item">
                     <div class="project--title">
                         <a href="https://www.twilio.com/blog/2016/10/stream-youtube-videos-synchronously-remotely-with-twilio-sync.html">
@@ -695,32 +652,12 @@
                     </ul>
                 </div>
             </div>
+    </section>
 
-
-        </div>
-
-
-    </div>
-
-    <div class="content">
-        <div class="title" id="media" data-section="02b">
-            <h1 data-text-reveal>in the media</h1>
-            <div class="nav" style="display:none">
-                <h2><a href="#profile">Profile</a></h2>
-                <h2><a href="#current">Shipping</a></h2>
-                <h2><a href="#projects">Projects</a></h2>
-                <h2><a href="#social">Me on the web</a></h2>
-                <h2><a href="writing.html" data-internal-link>WRITING</a></h2>
-            </div>
-        </div>
-
-        <div>
+    <section class="index" id="media">
+        <h2>In the media</h2>
             <div class="grid">
-
-                <div class="grid__item">
-                    <h3 class="project-category">press coverage</h3>
-                </div>
-
+                <div class="grid__item grid__item--head"><h3 class="project-category">Press</h3></div>
                 <div class="grid__item">
                     <div class="project--title">
                         <a href="https://tech.eu/2026/04/17/cosine-goes-from-benchmark-leader-to-cornerstone-of-uk-sovereign-ai-strategy/">
@@ -736,7 +673,6 @@
                         <li>policy</li>
                     </ul>
                 </div>
-
                 <div class="grid__item">
                     <div class="project--title">
                         <a href="https://www.wired.com/story/the-uk-launches-its-dollar675-million-sovereign-ai-fund/">
@@ -752,7 +688,6 @@
                         <li>policy</li>
                     </ul>
                 </div>
-
                 <div class="grid__item">
                     <div class="project--title">
                         <a href="https://venturebeat.com/programming-development/move-over-devin-cosines-genie-takes-the-ai-coding-crown/">
@@ -768,7 +703,6 @@
                         <li>benchmark</li>
                     </ul>
                 </div>
-
                 <div class="grid__item">
                     <div class="project--title">
                         <a href="https://www.eu-startups.com/2024/08/london-based-cosine-raises-e2-2-million-to-deliver-autonomous-ai-software-developers/">
@@ -784,7 +718,6 @@
                         <li>startups</li>
                     </ul>
                 </div>
-
                 <div class="grid__item">
                     <div class="project--title">
                         <a href="https://www.technologyreview.com/2025/01/20/1110180/the-second-wave-of-ai-coding-is-here/">
@@ -800,7 +733,6 @@
                         <li>engineering</li>
                     </ul>
                 </div>
-
                 <div class="grid__item">
                     <div class="project--title">
                         <a href="https://openai.com/index/gpt-4o-fine-tuning/">
@@ -816,11 +748,7 @@
                         <li>partnership</li>
                     </ul>
                 </div>
-
-                <div class="grid__item">
-                    <h3 class="project-category">talks & events</h3>
-                </div>
-
+                <div class="grid__item grid__item--head"><h3 class="project-category">Talks and events</h3></div>
                 <div class="grid__item">
                     <div class="project--title">
                         <a href="https://git-merge.com/">
@@ -836,7 +764,6 @@
                         <li>version control</li>
                     </ul>
                 </div>
-
                 <div class="grid__item">
                     <div class="project--title">
                         <a href="https://aws.amazon.com/startups/events/the-future-of-work">
@@ -852,7 +779,6 @@
                         <li>aws</li>
                     </ul>
                 </div>
-
                 <div class="grid__item">
                     <div class="project--title">
                         <a href="https://www.youtube.com/watch?v=YlX9rG-qM-M">
@@ -868,7 +794,6 @@
                         <li>aws</li>
                     </ul>
                 </div>
-
                 <div class="grid__item">
                     <div class="project--title">
                         <a href="https://www.earley.com/insights/earley-ai-podcast-episode-67-yang-li">
@@ -884,104 +809,25 @@
                         <li>ai</li>
                     </ul>
                 </div>
-
             </div>
-        </div>
-    </div>
+    </section>
 
-    <div class="social">
+    <section class="links" id="social" aria-label="Me on the web">
+        <a href="https://github.com/PandelisZ" rel="me noopener">GitHub <span>PandelisZ</span></a>
+        <a href="https://x.com/pandelisz" rel="me noopener">X <span>@pandelisz</span></a>
+        <a href="https://uk.linkedin.com/in/pandelis" rel="me noopener">LinkedIn <span>/in/pandelis</span></a>
+        <a href="https://stackoverflow.com/users/4038702/pandelis" rel="me noopener">Stack Overflow <span>Answers and old debugging scars</span></a>
+        <a href="https://devpost.com/pandelis" rel="me noopener">Devpost <span>Hackathon archive</span></a>
+    </section>
 
-            <div class="title" id="social" data-section="03">
-                <h1 data-text-reveal>me on the web</h1>
-                <div class="nav" style="display:none">
-                    <h2><a href="#profile">Profile</a></h2>
-                    <h2><a href="#current">Shipping</a></h2>
-                    <h2><a href="#projects">Projects</a></h2>
-                    <h2><a href="#media">In the Media</a></h2>
-                    <h2><a href="writing.html" data-internal-link>WRITING</a></h2>
-                </div>
-            </div>
-
-            <div class="content">
-
-                <div class="web-links grid">
-                    <a class="web-link-card grid__item" href="https://uk.linkedin.com/in/pandelis" target="_blank" rel="me noopener" data-cursor="hover">
-                        <span class="web-link-card__label">LinkedIn</span>
-                        <span class="web-link-card__handle">/in/pandelis</span>
-                        <span class="web-link-card__note">Professional profile</span>
-                    </a>
-
-                    <a class="web-link-card grid__item" href="https://x.com/pandelisz" target="_blank" rel="me noopener" data-cursor="hover">
-                        <span class="web-link-card__label">X</span>
-                        <span class="web-link-card__handle">@pandelisz</span>
-                        <span class="web-link-card__note">Short-form thoughts</span>
-                    </a>
-
-                    <a class="web-link-card grid__item" href="https://github.com/PandelisZ" target="_blank" rel="me noopener" data-cursor="hover">
-                        <span class="web-link-card__label">GitHub</span>
-                        <span class="web-link-card__handle">PandelisZ</span>
-                        <span class="web-link-card__note">Code and maintained projects</span>
-                    </a>
-
-                    <a class="web-link-card grid__item" href="https://stackoverflow.com/users/4038702/pandelis" target="_blank" rel="me noopener" data-cursor="hover">
-                        <span class="web-link-card__label">Stack Overflow</span>
-                        <span class="web-link-card__handle">Pandelis</span>
-                        <span class="web-link-card__note">Answers and old debugging scars</span>
-                    </a>
-
-                    <a class="web-link-card grid__item" href="https://devpost.com/pandelis" target="_blank" rel="me noopener" data-cursor="hover">
-                        <span class="web-link-card__label">Devpost</span>
-                        <span class="web-link-card__handle">pandelis</span>
-                        <span class="web-link-card__note">Hackathon archive</span>
-                    </a>
-                </div>
-
-            </div>
-
-
-        </div>
-
-
-
-    <div class="modalTemplate box" style="display: none">
-        <div class="markdown">
-
-        </div>
-
-    </div>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/regenerator-runtime@0.13.11/runtime.min.js"></script>
-    <script>
-      // Map postprocessing classes to THREE namespace
-      if (typeof window.EffectComposer !== 'undefined' && typeof THREE !== 'undefined') {
-        THREE.EffectComposer = window.EffectComposer;
-      }
-      if (typeof window.CopyShader !== 'undefined' && typeof THREE !== 'undefined') {
-        THREE.CopyShader = window.CopyShader;
-      }
-      if (typeof window.RenderPass !== 'undefined' && typeof THREE !== 'undefined') {
-        THREE.RenderPass = window.RenderPass;
-      }
-      if (typeof window.ShaderPass !== 'undefined' && typeof THREE !== 'undefined') {
-        THREE.ShaderPass = window.ShaderPass;
-      }
-    </script>
-    <script src="./js/transitions.js"></script>
-    <script src="./js/page-manager.js"></script>
     <script src="./main.js"></script>
-<script async src="https://www.googletagmanager.com/gtag/js?id=UA-69398382-5"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'UA-69398382-5');
-</script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-69398382-5"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'UA-69398382-5');
+    </script>
 
 </body>
 

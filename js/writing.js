@@ -1,125 +1,70 @@
-(function initWritingPageRenderer() {
-  const ARTICLE_DATA_URL = './articles.json';
+// Renders the writing index. The build runs this in Node to prerender the page;
+// in the browser it only runs when that hasn't happened (parcel dev server).
+(function () {
+  const escapeHtml = value => String(value || '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
 
-  function escapeHtml(value) {
-    return String(value || '').replace(/[&<>"']/g, char => ({
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#39;'
-    })[char]);
-  }
+  const formatDate = (date, options) => new Date(`${date}T00:00:00Z`)
+    .toLocaleDateString('en-GB', Object.assign({ timeZone: 'UTC', day: 'numeric', month: 'short' }, options));
 
-  function formatDate(dateString) {
-    const date = new Date(`${dateString}T00:00:00`);
-    if (Number.isNaN(date.getTime())) return escapeHtml(dateString);
+  const hrefFor = article => article.externalLink || `/article/${encodeURIComponent(article.slug)}`;
 
-    return date.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    }).toUpperCase();
-  }
-
-  function getDomain(url) {
+  function domain(url) {
     try {
-      return new URL(url).hostname.replace(/^www\./, '').toUpperCase();
+      return new URL(url).hostname.replace(/^www\./, '');
     } catch (error) {
-      return 'EXTERNAL';
+      return 'another site';
     }
   }
 
-  function getArticleHref(article) {
-    if (article.externalLink) return article.externalLink;
-    return `/article/${encodeURIComponent(article.slug)}`;
+  function renderCover(article) {
+    return `<a class="cover-card" data-project="${escapeHtml(article.project)}" href="${escapeHtml(hrefFor(article))}">
+      <h2>${escapeHtml(article.title)}</h2>
+      <p>${escapeHtml(article.excerpt)}</p>
+      <div class="cover-card__shot"><img src="${escapeHtml(article.cover)}" alt="${escapeHtml(article.coverAlt)}" loading="lazy" style="view-transition-name: cover-${escapeHtml(article.slug)}"></div>
+    </a>`;
   }
 
-  function renderTags(tags = []) {
-    return tags.slice(0, 3).map(tag => (
-      `<span class="writing-card__tag">${escapeHtml(tag)}</span>`
-    )).join('');
+  function renderRow(article) {
+    const external = article.externalLink
+      ? `<span class="post-row__where">Read on ${escapeHtml(domain(article.externalLink))}</span>` : '';
+    const attrs = article.externalLink ? ' target="_blank" rel="noopener"' : '';
+    return `<a class="post-row" href="${escapeHtml(hrefFor(article))}"${attrs}>
+      <h3>${escapeHtml(article.title)}</h3>
+      <p>${escapeHtml(article.excerpt)}${external}</p>
+      <time datetime="${escapeHtml(article.date)}">${formatDate(article.date)}</time>
+    </a>`;
   }
 
-  function renderArticleCard(article, index) {
-    const href = getArticleHref(article);
-    const isExternal = Boolean(article.externalLink);
-    const linkAttributes = isExternal
-      ? 'target="_blank" rel="noopener"'
-      : 'data-internal-link';
-    const linkLabel = isExternal
-      ? `READ ON ${getDomain(article.externalLink)}`
-      : 'READ PIECE';
-
-    return `
-      <article class="article-card writing-card glitch-target" data-cursor="hover" style="--card-index: ${index}">
-        <div class="writing-card__rail">
-          <span>${String(index + 1).padStart(2, '0')}</span>
-          <span>${escapeHtml(article.readTime || article.category || 'WRITING')}</span>
-        </div>
-        <div class="writing-card__meta">
-          <span class="article-date">${formatDate(article.date)}</span>
-          <div class="article-tags">${renderTags(article.tags)}</div>
-        </div>
-        <h2 class="writing-card__title">
-          <a href="${escapeHtml(href)}" ${linkAttributes}>${escapeHtml(article.title)}</a>
-        </h2>
-        <p class="writing-card__excerpt">${escapeHtml(article.excerpt)}</p>
-        <a href="${escapeHtml(href)}" ${linkAttributes} class="read-more writing-card__link" data-cursor="hover">
-          ${linkLabel} &rarr;
-        </a>
-      </article>
-    `;
+  function renderWriting(articles) {
+    const sorted = articles
+      .filter(article => article && article.title && (article.slug || article.externalLink))
+      .slice()
+      .sort((a, b) => new Date(b.date) - new Date(a.date));
+    const covers = sorted.filter(article => article.cover);
+    let year = '';
+    const rows = sorted.filter(article => !article.cover).map(article => {
+      const next = article.date.slice(0, 4);
+      const heading = next === year ? '' : `<h2 class="post-year">${next}</h2>`;
+      year = next;
+      return heading + renderRow(article);
+    });
+    return `<div class="covers">${covers.map(renderCover).join('')}</div><div class="post-list">${rows.join('')}</div>`;
   }
 
-  async function renderWritingPage(root = document) {
-    const articleGrid = root.querySelector('#article-grid');
-    const pageInfo = root.querySelector('#page-info');
-
-    if (!articleGrid) return;
-
-    articleGrid.dataset.state = 'loading';
-    articleGrid.innerHTML = '<div class="writing-state">LOADING WRITING INDEX</div>';
-
-    try {
-      const response = await fetch(ARTICLE_DATA_URL);
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-      const data = await response.json();
-      const articles = (data.articles || [])
-        .filter(article => article && article.title && (article.slug || article.externalLink))
-        .sort((a, b) => new Date(b.date) - new Date(a.date));
-
-      if (!articles.length) {
-        articleGrid.dataset.state = 'empty';
-        articleGrid.innerHTML = '<div class="writing-state">NO WRITING FOUND</div>';
-        if (pageInfo) pageInfo.textContent = 'SHOWING 0 OF 0';
-        return;
-      }
-
-      articleGrid.dataset.state = 'ready';
-      articleGrid.innerHTML = articles.map(renderArticleCard).join('');
-
-      if (pageInfo) {
-        pageInfo.textContent = `SHOWING 1-${articles.length} OF ${articles.length}`;
-      }
-
-      document.dispatchEvent(new CustomEvent('contentloaded', {
-        detail: { type: 'writing', count: articles.length }
-      }));
-    } catch (error) {
-      console.error('[Writing] Error loading articles', error);
-      articleGrid.dataset.state = 'error';
-      articleGrid.innerHTML = '<div class="writing-state">ERROR LOADING WRITING</div>';
-      if (pageInfo) pageInfo.textContent = 'WRITING INDEX UNAVAILABLE';
-    }
+  if (typeof document === 'undefined') {
+    module.exports = { renderWriting, formatDate };
+    return;
   }
 
-  window.renderWritingPage = renderWritingPage;
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => renderWritingPage());
-  } else {
-    renderWritingPage();
-  }
+  const root = document.getElementById('writing-index');
+  if (!root || root.children.length) return;
+  fetch('./articles.json')
+    .then(response => response.json())
+    .then(data => { root.innerHTML = renderWriting(data.articles || []); })
+    .catch(error => {
+      console.error('[Writing]', error);
+      root.innerHTML = '<p class="post-list">The writing index didn\'t load. Refresh to try again.</p>';
+    });
 })();

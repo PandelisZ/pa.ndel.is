@@ -1,5 +1,7 @@
 const fs = require('fs');
 const path = require('path');
+const { renderArticle } = require('../js/article');
+const { renderWriting } = require('../js/writing');
 
 const distDir = path.join(__dirname, '..', 'dist');
 const articleTemplate = path.join(distDir, 'article.html');
@@ -30,11 +32,7 @@ const escapeHtml = value => String(value == null ? '' : value)
 // Use function replacers so "$" sequences in content are never interpreted.
 const replaceOnce = (html, pattern, replacement) => html.replace(pattern, () => replacement);
 
-function navLink(direction, article) {
-  return `<span class="nav-direction">${direction}</span> <a href="/article/${encodeURIComponent(article.slug)}" data-internal-link class="nav-article-title" data-cursor="hover">${article.title}</a>`;
-}
-
-function renderArticle(template, article, index, list) {
+function renderPage(template, article, list) {
   const title = `${article.title} | ${SITE}`;
   const url = `${ORIGIN}/article/${encodeURIComponent(article.slug)}`;
   const description = article.excerpt || '';
@@ -42,7 +40,6 @@ function renderArticle(template, article, index, list) {
   const image = article.image
     ? (/^https?:/.test(article.image) ? article.image : ORIGIN + article.image)
     : firstImage ? ORIGIN + firstImage[1] : `${ORIGIN}/social-banner.png`;
-  const tags = article.tags && article.tags.length ? article.tags : [article.category || 'ARTICLE'];
 
   let html = template;
   html = replaceOnce(html, /<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`);
@@ -62,17 +59,15 @@ function renderArticle(template, article, index, list) {
   ].filter(Boolean).join('');
   html = replaceOnce(html, /<\/head>/, `${extraHead}</head>`);
 
-  html = html.replace(/(id="article-slug">)[^<]*/, (m, open) => open + escapeHtml(article.slug));
-  html = html.replace(/(<h1[^>]*id="article-title"[^>]*>)[^<]*/, (m, open) => open + escapeHtml(article.title));
-  html = html.replace(/(id="article-date">)[^<]*/, (m, open) => open + escapeHtml(article.date || '-'));
-  html = html.replace(/(id="article-readtime">)[^<]*/, (m, open) => open + escapeHtml(article.readTime ? article.readTime.toUpperCase() : '-'));
-  html = html.replace(/(id="article-tags">)\s*(?=<\/)/, (m, open) => open + tags.map(t => `<span class="tag">${escapeHtml(String(t).toUpperCase())}</span>`).join(''));
-  html = html.replace(/(<div[^>]*id="article-body"[^>]*>)[\s\S]*?(<\/div>\s*<nav class="article-nav-footer")/, (m, open, close) =>
-    open + (article.content || `<p class="article-lead">${escapeHtml(description)}</p>`) + close);
-  html = html.replace(/(id="article-nav-prev"[^>]*>)\s*(?=<\/div>)/, (m, open) => open + (index > 0 ? navLink('← PREVIOUS', list[index - 1]) : ''));
-  html = html.replace(/(id="article-nav-next"[^>]*>)\s*(?=<\/div>)/, (m, open) => open + (index < list.length - 1 ? navLink('NEXT →', list[index + 1]) : ''));
+  html = replaceOnce(html, /<main id="article">[\s\S]*?<\/main>/, `<main id="article" data-ready>${renderArticle(article, list)}</main>`);
   return html;
 }
+
+const writingPage = path.join(distDir, 'writing.html');
+const writingHtml = fs.readFileSync(writingPage, 'utf8');
+const emptyIndex = /<main id="writing-index">\s*<\/main>/;
+if (!emptyIndex.test(writingHtml)) throw new Error('writing.html has no empty #writing-index to fill');
+fs.writeFileSync(writingPage, replaceOnce(writingHtml, emptyIndex, `<main id="writing-index">${renderWriting(articles)}</main>`));
 
 fs.rmSync(articleDir, { recursive: true, force: true });
 
@@ -82,7 +77,7 @@ for (let i = 0; i < articles.length; i++) {
 
   const routeDir = path.join(articleDir, article.slug);
   fs.mkdirSync(routeDir, { recursive: true });
-  fs.writeFileSync(path.join(routeDir, 'index.html'), renderArticle(template, article, i, articles));
+  fs.writeFileSync(path.join(routeDir, 'index.html'), renderPage(template, article, articles));
 }
 
 console.log(`Generated ${articles.filter(article => article && article.slug && !article.externalLink).length} article routes`);

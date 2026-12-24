@@ -4,7 +4,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>WRITING | Pandelis Zembashis</title>
     <link rel="stylesheet" href="./style.scss">
     <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-icon-180x180.png">
@@ -22,83 +21,32 @@
     <meta property="og:image" content="https://pa.ndel.is/social-banner.png">
 </head>
 
-<body class="writing-page">
-    <div class="grid-lines"></div>
+<body>
+    <header class="site-head">
+        <a href="./index.html">Pandelis Zembashis</a>
+        <nav aria-label="Site">
+            <a href="./index.html#projects">Projects</a>
+            <a href="./writing.html" aria-current="page">Writing</a>
+            <a href="./talks.html">Talks</a>
+        </nav>
+    </header>
 
-    <section class="blade blade__overflow hero-brutalist">
-        <div class="hero-border top"></div>
-        <div class="hero-border left"></div>
-        <canvas id="hero-canvas"></canvas>
-        <div class="blade--left">
-            <h1 class="hero-text glitch-target">WRITING</h1>
-        </div>
-        <div class="blade--right">
-            <h1 class="hero-text-secondary glitch-target">THOUGHTS</h1>
-        </div>
-        <div class="hero-border bottom"></div>
-        <div class="hero-border right"></div>
+    <section class="kinetic" data-kinetic>
+        <h1>Writing</h1>
     </section>
 
-    <nav class="box nav-header" style="border-bottom: 2px solid #000; padding: 20px; display: flex; justify-content: space-between; align-items: center; background-color: #fff;">
-        <a href="index.html" data-internal-link class="nav-logo" data-cursor="hover" style="font-size: 14px; text-transform: uppercase; letter-spacing: 0.1em; text-decoration: none; border: 2px solid #000; padding: 10px 20px; font-weight: bold;">
-            Pandelis Zembashis
-        </a>
-        <div class="nav-links" style="display: flex; gap: 30px;">
-            <a href="index.html" data-internal-link data-cursor="hover" style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; text-decoration: none;">Home</a>
-            <a href="talks.html" data-internal-link data-cursor="hover" style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; text-decoration: none;">TALKS</a>
-            <a href="writing.html" data-internal-link data-cursor="hover" style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; text-decoration: none; background-color: #f3cd05; padding: 5px 10px; border: 2px solid #000;">WRITING</a>
-        </div>
-    </nav>
+    <!-- Filled from articles.json by js/writing.js, at build time -->
+    <main id="writing-index"></main>
 
-    <div class="content">
-        <div class="title" id="articles" data-section="01">
-            <h1 data-text-reveal>all writing</h1>
-        </div>
+    <footer class="site-foot">
+        <a href="./index.html">Home</a>
+        <a href="https://github.com/PandelisZ" rel="me noopener">GitHub</a>
+        <a href="https://x.com/pandelisz" rel="me noopener">X</a>
+        <a href="https://uk.linkedin.com/in/pandelis" rel="me noopener">LinkedIn</a>
+    </footer>
 
-        <div class="article-grid" id="article-grid">
-            <!-- Writing will be loaded dynamically from articles.json -->
-        </div>
-
-        <div class="pagination">
-            <span id="page-info" class="page-info" style="font-family: 'Courier New', monospace; font-size: 11px; text-transform: uppercase;">SHOWING 1-6 OF 24</span>
-        </div>
-
-    </div>
-
-    <div class="box footer">
-        <div class="footer-nav" style="display: flex; gap: 20px;">
-            <a href="index.html" data-internal-link data-cursor="hover" style="font-size: 10px; text-transform: uppercase;">Home</a>
-            <a href="talks.html" data-internal-link data-cursor="hover" style="font-size: 10px; text-transform: uppercase;">TALKS</a>
-            <a href="writing.html" data-internal-link data-cursor="hover" style="font-size: 10px; text-transform: uppercase;">WRITING</a>
-        </div>
-    </div>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/regenerator-runtime@0.13.11/runtime.min.js"></script>
-    <script>
-      // Map postprocessing classes to THREE namespace
-      if (typeof window.EffectComposer !== 'undefined' && typeof THREE !== 'undefined') {
-        THREE.EffectComposer = window.EffectComposer;
-      }
-      if (typeof window.CopyShader !== 'undefined' && typeof THREE !== 'undefined') {
-        THREE.CopyShader = window.CopyShader;
-      }
-      if (typeof window.RenderPass !== 'undefined' && typeof THREE !== 'undefined') {
-        THREE.RenderPass = window.RenderPass;
-      }
-      if (typeof window.ShaderPass !== 'undefined' && typeof THREE !== 'undefined') {
-        THREE.ShaderPass = window.ShaderPass;
-      }
-    </script>
-    <script src="./js/transitions.js"></script>
-    <script src="./js/page-manager.js"></script>
     <script src="./main.js"></script>
     <script src="./js/writing.js"></script>
-
     <script async src="https://www.googletagmanager.com/gtag/js?id=UA-69398382-5"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
