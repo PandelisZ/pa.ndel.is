@@ -297,3 +297,17 @@ document.querySelectorAll('.visitorName').forEach(node => {
     });
   });
 })();
+
+// ANALYTICS - PostHog EU, project 416365. The key is a public, write-only one.
+// Live site only, so local previews and banner renders aren't counted.
+if (window.location.hostname === 'pa.ndel.is') {
+  const script = document.createElement('script');
+  script.async = true;
+  script.src = 'https://eu-assets.i.posthog.com/static/array.js';
+  script.onload = () => window.posthog.init('phc_o3p4Ee4P23QgjAZtYzdEejvk3zfQCqurogPCryJJJZ5p', {
+    api_host: 'https://eu.i.posthog.com',
+    ui_host: 'https://eu.posthog.com',
+    person_profiles: 'identified_only'
+  });
+  document.head.appendChild(script);
+}
